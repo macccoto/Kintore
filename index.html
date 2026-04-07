@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORKOUT.SHEET — 筋トレチートシート</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   CSS VARIABLES & RESET
+══════════════════════════════════════ */
+:root {
+  --bg: #080810;
+  --surface: #10101c;
+  --surface2: #18182a;
+  --surface3: #202038;
+  --border: #252540;
+  --text: #eeeef8;
+  --text-muted: #6868a0;
+  --text-dim: #404068;
+
+  --chest:   #ff4d6d;
+  --back:    #4cc9f0;
+  --shoulder:#f8961e;
+  --arm:     #a8dadc;
+  --abs:     #80ed99;
+  --leg:     #c77dff;
+
+  --beginner:   #80ed99;
+  --intermediate:#f8961e;
+  --advanced:   #ff4d6d;
+
+  --glow-chest:    rgba(255,77,109,0.18);
+  --glow-back:     rgba(76,201,240,0.18);
+  --glow-shoulder: rgba(248,150,30,0.18);
+  --glow-arm:      rgba(168,218,220,0.18);
+  --glow-abs:      rgba(128,237,153,0.18);
+  --glow-leg:      rgba(199,125,255,0.18);
+
+  --fav: #ffd166;
+  --done: rgba(128,237,153,0.12);
+}
+[data-theme="light"] {
+  --bg: #f4f4fc;
+  --surface: #ffffff;
+  --surface2: #eaeaf8;
+  --surface3: #dcdcf0;
+  --border: #d0d0e8;
+  --text: #0e0e20;
+  --text-muted: #5858a0;
+  --text-dim: #aaaacc;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* グリッド背景 */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity:.25;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.container {
+  position:relative; z-index:1;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* ══════════════════════════════════════
+   HEADER
+══════════════════════════════════════ */
+header {
+  padding: 40px 0 28px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.header-row {
+  display:flex; align-items:flex-start;
+  justify-content:space-between; flex-wrap:wrap; gap:16px;
+}
+.title-block h1 {
+  font-family:'Space Mono', monospace;
+  font-size: clamp(22px,4vw,52px);
+  letter-spacing:-2px; line-height:1;
+  font-weight:700;
+}
+.title-block h1 .accent { color:var(--chest); }
+.title-block h1 .accent2 { color:var(--leg); }
+.title-block p {
+  margin-top:6px;
+  color:var(--text-muted);
+  font-family:'Space Mono', monospace;
+  font-size:12px;
+}
+.header-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.btn-sm {
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.btn-sm:hover { border-color:var(--chest); color:var(--chest); }
+
+/* ══════════════════════════════════════
+   TODAY'S SUGGESTION BANNER
+══════════════════════════════════════ */
+.today-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius:10px;
+  padding:16px 20px;
+  margin-bottom:20px;
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.today-banner .day-pill {
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  padding:4px 10px;
+  border-radius:20px;
+  background:var(--surface3);
+  color:var(--text-muted);
+  border:1px solid var(--border);
+  white-space:nowrap;
+}
+.today-banner .today-label {
+  font-family:'Space Mono', monospace;
+  font-size:13px;
+  color:var(--text-muted);
+}
+.today-banner .today-parts {
+  display:flex; gap:8px; flex-wrap:wrap;
+}
+.part-badge {
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  padding:4px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all .2s;
+}
+.part-badge:hover { opacity:.8; }
+
+/* ══════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════ */
+.progress-wrap {
+  margin-bottom:20px;
+  display:flex; align-items:center; gap:12px;
+}
+.progress-track {
+  flex:1; height:4px;
+  background:var(--surface3);
+  border-radius:4px; overflow:hidden;
+}
+.progress-fill {
+  height:100%;
+  background: linear-gradient(90deg, var(--chest), var(--leg));
+  border-radius:4px;
+  transition: width .4s ease;
+  width:0%;
+}
+.progress-label {
+  font-family:'Space Mono', monospace;
+  font-size:11px; color:var(--text-muted);
+  white-space:nowrap;
+}
+
+/* ══════════════════════════════════════
+   SEARCH
+══════════════════════════════════════ */
+.search-wrap { position:relative; margin-bottom:16px; }
+.search-icon {
+  position:absolute; left:14px; top:50%;
+  transform:translateY(-50%);
+  color:var(--text-muted); font-size:16px;
+  pointer-events:none;
+}
+#searchInput {
+  width:100%; padding:12px 16px 12px 44px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text); font-size:15px;
+  font-family:'Noto Sans JP', sans-serif;
+  outline:none; transition:border-color .2s, box-shadow .2s;
+}
+#searchInput:focus {
+  border-color:var(--chest);
+  box-shadow: 0 0 0 3px var(--glow-chest);
+}
+#searchInput::placeholder { color:var(--text-muted); }
+
+/* ══════════════════════════════════════
+   FILTERS
+══════════════════════════════════════ */
+.filter-section { margin-bottom:28px; }
+.filter-label {
+  font-family:'Space Mono', monospace;
+  font-size:10px; color:var(--text-dim);
+  letter-spacing:2px; margin-bottom:8px;
+}
+.filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.filter-btn {
+  padding:6px 14px; border-radius:20px;
+  border:1px solid var(--border);
+  background:transparent; color:var(--text-muted);
+  font-family:'Space Mono', monospace;
+  font-size:11px; cursor:pointer;
+  transition:all .2s;
+  display:flex; align-items:center; gap:6px;
+}
+.filter-btn .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.filter-btn:hover, .filter-btn.active { color:var(--text); }
+.filter-btn.active { border-color:currentColor; }
+
+/* 部位カラー */
+.filter-btn[data-part="chest"].active   { color:var(--chest);    border-color:var(--chest); }
+.filter-btn[data-part="back"].active    { color:var(--back);     border-color:var(--back); }
+.filter-btn[data-part="shoulder"].active{ color:var(--shoulder); border-color:var(--shoulder); }
+.filter-btn[data-part="arm"].active     { color:var(--arm);      border-color:var(--arm); }
+.filter-btn[data-part="abs"].active     { color:var(--abs);      border-color:var(--abs); }
+.filter-btn[data-part="leg"].active     { color:var(--leg);      border-color:var(--leg); }
+.filter-btn[data-part="fav"].active     { color:var(--fav);      border-color:var(--fav); }
+
+/* 難易度カラー */
+.filter-btn[data-level="beginner"].active    { color:var(--beginner);     border-color:var(--beginner); }
+.filter-btn[data-level="intermediate"].active{ color:var(--intermediate); border-color:var(--intermediate); }
+.filter-btn[data-level="advanced"].active    { color:var(--advanced);     border-color:var(--advanced); }
+
+/* ══════════════════════════════════════
+   RESULT COUNT
+══════════════════════════════════════ */
+.result-info {
+  font-family:'Space Mono', monospace;
+  font-size:11px; color:var(--text-muted);
+  margin-bottom:16px;
+}
+.result-info span { color:var(--text); }
+
+/* ══════════════════════════════════════
+   CARD GRID
+══════════════════════════════════════ */
+.grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap:20px;
+}
+
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  transition:transform .25s, box-shadow .25s, border-color .25s;
+  animation: cardIn .4s ease both;
+  position:relative;
+}
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.card:hover { transform:translateY(-4px); }
+.card.done-card { background: var(--done); }
+.card.hidden { display:none !important; }
+
+/* 部位別カラー変数 */
+.card[data-part="chest"]    { --cc:var(--chest);    --cg:var(--glow-chest); }
+.card[data-part="back"]     { --cc:var(--back);     --cg:var(--glow-back); }
+.card[data-part="shoulder"] { --cc:var(--shoulder); --cg:var(--glow-shoulder); }
+.card[data-part="arm"]      { --cc:var(--arm);      --cg:var(--glow-arm); }
+.card[data-part="abs"]      { --cc:var(--abs);      --cg:var(--glow-abs); }
+.card[data-part="leg"]      { --cc:var(--leg);      --cg:var(--glow-leg); }
+
+.card:hover { border-color:var(--cc); box-shadow:0 10px 40px var(--cg); }
+
+/* カードヘッダー */
+.card-header {
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--border);
+  border-left:3px solid var(--cc);
+  display:flex; align-items:flex-start; gap:10px;
+}
+.card-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+.card-meta { flex:1; min-width:0; }
+.card-name {
+  font-family:'Space Mono', monospace;
+  font-size:13px; font-weight:700;
+  line-height:1.3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.card-sub {
+  margin-top:3px;
+  font-size:11px; color:var(--text-muted);
+  display:flex; gap:6px; flex-wrap:wrap; align-items:center;
+}
+.level-tag {
+  font-family:'Space Mono', monospace;
+  font-size:9px; padding:2px 7px;
+  border-radius:3px; letter-spacing:1px;
+}
+.level-beginner    { background:rgba(128,237,153,.15); color:var(--beginner);     border:1px solid var(--beginner); }
+.level-intermediate{ background:rgba(248,150,30,.15);  color:var(--intermediate); border:1px solid var(--intermediate); }
+.level-advanced    { background:rgba(255,77,109,.15);  color:var(--advanced);     border:1px solid var(--advanced); }
+
+.card-actions {
+  display:flex; gap:6px; align-items:flex-start; flex-shrink:0;
+}
+.icon-btn {
+  background:none; border:none; cursor:pointer;
+  font-size:16px; padding:4px;
+  border-radius:4px; transition:all .2s;
+  line-height:1;
+}
+.icon-btn:hover { background:var(--surface2); }
+.fav-btn { color:var(--text-dim); }
+.fav-btn.active { color:var(--fav); }
+.done-btn { color:var(--text-dim); }
+.done-btn.active { color:var(--abs); }
+
+/* カードボディ */
+.card-body { padding:14px 16px; }
+
+/* 数値グリッド */
+.stats-row {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:8px; margin-bottom:14px;
+}
+.stat-box {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px; padding:8px 10px;
+  text-align:center;
+}
+.stat-val {
+  font-family:'Space Mono', monospace;
+  font-size:15px; font-weight:700;
+  color:var(--cc);
+}
+.stat-key {
+  font-size:10px; color:var(--text-muted);
+  margin-top:2px;
+}
+
+/* メモ */
+.card-memo {
+  font-size:12px; color:var(--text-muted);
+  line-height:1.6; margin-bottom:14px;
+}
+
+/* YouTubeボタン */
+.yt-btn {
+  display:flex; align-items:center; gap:8px;
+  width:100%; padding:9px 14px;
+  background:rgba(255,0,0,.08);
+  border:1px solid rgba(255,0,0,.25);
+  border-radius:8px;
+  color:#ff4444;
+  font-family:'Space Mono', monospace;
+  font-size:11px; font-weight:700;
+  cursor:pointer; text-decoration:none;
+  transition:all .2s; letter-spacing:.5px;
+}
+.yt-btn:hover {
+  background:rgba(255,0,0,.18);
+  border-color:rgba(255,0,0,.5);
+  transform:scale(1.01);
+}
+.yt-icon { font-size:16px; flex-shrink:0; }
+
+/* サムネイルプレビュー */
+.thumb-wrap {
+  margin-top:10px;
+  border-radius:8px; overflow:hidden;
+  border:1px solid var(--border);
+  display:none; position:relative;
+}
+.thumb-wrap.show { display:block; }
+.thumb-wrap img {
+  width:100%; display:block;
+  aspect-ratio:16/9; object-fit:cover;
+}
+.thumb-overlay {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.3);
+  font-size:40px; cursor:pointer;
+  transition:background .2s;
+}
+.thumb-overlay:hover { background:rgba(0,0,0,.1); }
+
+/* 検索ハイライト */
+mark {
+  background:var(--chest); color:#000;
+  border-radius:2px; padding:0 2px;
+}
+
+/* NO RESULTS */
+.no-results {
+  display:none; text-align:center;
+  padding:80px 20px; color:var(--text-muted);
+  font-family:'Space Mono', monospace;
+  grid-column:1/-1;
+}
+.no-results.show { display:block; }
+.no-results-icon { font-size:48px; margin-bottom:16px; }
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  text-align:center; padding:32px 0 0;
+  color:var(--text-muted);
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  border-top:1px solid var(--border);
+  margin-top:48px;
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media(max-width:600px){
+  .grid { grid-template-columns:1fr; }
+  .stats-row { grid-template-columns:repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="header-row">
+      <div class="title-block">
+        <h1>WORK<span class="accent">OUT</span><span class="accent2">.</span>SHEET</h1>
+        <p>// 筋トレメニュー &amp; YouTube動画ガイド完全版</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-sm" onclick="resetProgress()">↺ 進捗リセット</button>
+        <button class="btn-sm" onclick="toggleTheme()">☀ / ☾ テーマ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 今日のワークアウト提案 -->
+  <div class="today-banner" id="todayBanner"></div>
+
+  <!-- 進捗バー -->
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0 完了</div>
+  </div>
+
+  <!-- 検索 -->
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="エクササイズを検索... (例: ベンチプレス, スクワット)" oninput="handleSearch()">
+  </div>
+
+  <!-- フィルター: 部位 -->
+  <div class="filter-section">
+    <div class="filter-label">// 部位別</div>
+    <div class="filter-row" id="partFilters">
+      <button class="filter-btn active" data-part="all" onclick="setPart('all',this)">
+        <span class="dot" style="background:var(--text-muted)"></span>すべて
+      </button>
+      <button class="filter-btn" data-part="chest" onclick="setPart('chest',this)">
+        <span class="dot" style="background:var(--chest)"></span>胸
+      </button>
+      <button class="filter-btn" data-part="back" onclick="setPart('back',this)">
+        <span class="dot" style="background:var(--back)"></span>背中
+      </button>
+      <button class="filter-btn" data-part="shoulder" onclick="setPart('shoulder',this)">
+        <span class="dot" style="background:var(--shoulder)"></span>肩
+      </button>
+      <button class="filter-btn" data-part="arm" onclick="setPart('arm',this)">
+        <span class="dot" style="background:var(--arm)"></span>腕
+      </button>
+      <button class="filter-btn" data-part="abs" onclick="setPart('abs',this)">
+        <span class="dot" style="background:var(--abs)"></span>腹
+      </button>
+      <button class="filter-btn" data-part="leg" onclick="setPart('leg',this)">
+        <span class="dot" style="background:var(--leg)"></span>脚
+      </button>
+      <button class="filter-btn" data-part="fav" onclick="setPart('fav',this)">
+        <span class="dot" style="background:var(--fav)"></span>★ お気に入り
+      </button>
+    </div>
+
+    <!-- フィルター: 難易度 -->
+    <div class="filter-label">// 難易度</div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-level="all" onclick="setLevel('all',this)">
+        <span class="dot" style="background:var(--text-muted)"></span>全レベル
+      </button>
+      <button class="filter-btn" data-level="beginner" onclick="setLevel('beginner',this)">
+        <span class="dot" style="background:var(--beginner)"></span>初級
+      </button>
+      <button class="filter-btn" data-level="intermediate" onclick="setLevel('intermediate',this)">
+        <span class="dot" style="background:var(--intermediate)"></span>中級
+      </button>
+      <button class="filter-btn" data-level="advanced" onclick="setLevel('advanced',this)">
+        <span class="dot" style="background:var(--advanced)"></span>上級
+      </button>
+    </div>
+  </div>
+
+  <div class="result-info" id="resultInfo"></div>
+
+  <!-- カードグリッド -->
+  <div class="grid" id="grid">
+    <div class="no-results" id="noResults">
+      <div class="no-results-icon">🏋️</div>
+      <div id="noResultsMsg">条件に一致するエクササイズが見つかりません</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>WORKOUT.SHEET — Built with Claude ∙ 2025 ∙ YouTubeリンクは外部サイトへ移動します</p>
+  </footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const EXERCISES = [
+  // ── 胸 ──
+  {
+    id:'chest_01', part:'chest', icon:'💪', name:'バーベルベンチプレス',
+    target:'大胸筋・三角筋前部・上腕三頭筋',
+    level:'intermediate',
+    sets:4, reps:'8〜10', rest:'90秒',
+    memo:'肩甲骨を寄せて胸を張る。バーをみぞおち付近に降ろす。',
+    ytQuery:'バーベルベンチプレス 正しいフォーム',
+    ytVideoId:'R7r3bkBsLH8'
+  },
+  {
+    id:'chest_02', part:'chest', icon:'💪', name:'ダンベルフライ',
+    target:'大胸筋（外側・ストレッチ）',
+    level:'beginner',
+    sets:3, reps:'12〜15', rest:'60秒',
+    memo:'肘を少し曲げたまま大きな弧を描く。胸の開きを意識。',
+    ytQuery:'ダンベルフライ フォーム 大胸筋',
+    ytVideoId:'eozdVDA78K0'
+  },
+  {
+    id:'chest_03', part:'chest', icon:'💪', name:'インクラインダンベルプレス',
+    target:'大胸筋上部',
+    level:'intermediate',
+    sets:3, reps:'10〜12', rest:'75秒',
+    memo:'ベンチ角度30〜45度。上部の収縮をしっかり感じる。',
+    ytQuery:'インクラインダンベルプレス 上部大胸筋',
+    ytVideoId:'DbFgADa2PL8'
+  },
+  {
+    id:'chest_04', part:'chest', icon:'💪', name:'腕立て伏せ（プッシュアップ）',
+    target:'大胸筋・三角筋・体幹',
+    level:'beginner',
+    sets:3, reps:'15〜20', rest:'45秒',
+    memo:'体を一直線に。胸が床すれすれまで下げる。',
+    ytQuery:'プッシュアップ 正しいフォーム 効果的',
+    ytVideoId:'IODxDxX7oi4'
+  },
+  // ── 背中 ──
+  {
+    id:'back_01', part:'back', icon:'🏋️', name:'デッドリフト',
+    target:'脊柱起立筋・ハムストリング・広背筋',
+    level:'advanced',
+    sets:4, reps:'5〜6', rest:'120秒',
+    memo:'背中を丸めない。バーを体に沿わせて引く。',
+    ytQuery:'デッドリフト 正しいフォーム 初心者',
+    ytVideoId:'1ZXobu7JvvE'
+  },
+  {
+    id:'back_02', part:'back', icon:'🏋️', name:'懸垂（チンアップ）',
+    target:'広背筋・上腕二頭筋',
+    level:'intermediate',
+    sets:3, reps:'5〜10', rest:'90秒',
+    memo:'肩甲骨を下げてから引く。脇を締めながら上がる。',
+    ytQuery:'懸垂 正しいフォーム 広背筋',
+    ytVideoId:'eGo4IYlbE5g'
+  },
+  {
+    id:'back_03', part:'back', icon:'🏋️', name:'ダンベルロウ',
+    target:'広背筋・菱形筋',
+    level:'beginner',
+    sets:3, reps:'10〜12', rest:'60秒',
+    memo:'体を平行に保つ。肘を後ろに引くイメージ。',
+    ytQuery:'ダンベルロウ 正しいフォーム 背中',
+    ytVideoId:'GZbfZ033f74'
+  },
+  {
+    id:'back_04', part:'back', icon:'🏋️', name:'ラットプルダウン',
+    target:'広背筋・大円筋',
+    level:'beginner',
+    sets:3, reps:'12〜15', rest:'60秒',
+    memo:'胸を張り、バーを鎖骨に向けて引く。',
+    ytQuery:'ラットプルダウン 正しいフォーム',
+    ytVideoId:'CAwf7n6Luuc'
+  },
+  // ── 肩 ──
+  {
+    id:'shoulder_01', part:'shoulder', icon:'🎯', name:'ショルダープレス',
+    target:'三角筋全体・上腕三頭筋',
+    level:'intermediate',
+    sets:4, reps:'8〜10', rest:'90秒',
+    memo:'バーを額の前でコントロール。腰反りに注意。',
+    ytQuery:'ショルダープレス フォーム 肩',
+    ytVideoId:'qEwKCR5JCog'
+  },
+  {
+    id:'shoulder_02', part:'shoulder', icon:'🎯', name:'サイドレイズ',
+    target:'三角筋中部（側部）',
+    level:'beginner',
+    sets:3, reps:'12〜15', rest:'45秒',
+    memo:'小指側を少し上げる感覚。反動を使わない。',
+    ytQuery:'サイドレイズ 正しいフォーム 三角筋中部',
+    ytVideoId:'3VcKaXpzqRo'
+  },
+  {
+    id:'shoulder_03', part:'shoulder', icon:'🎯', name:'フロントレイズ',
+    target:'三角筋前部',
+    level:'beginner',
+    sets:3, reps:'12', rest:'45秒',
+    memo:'肩の高さまで上げる。体幹を固定。',
+    ytQuery:'フロントレイズ フォーム 三角筋前部',
+    ytVideoId:'sOgTKS7jmvU'
+  },
+  // ── 腕 ──
+  {
+    id:'arm_01', part:'arm', icon:'💥', name:'バーベルカール',
+    target:'上腕二頭筋',
+    level:'beginner',
+    sets:3, reps:'10〜12', rest:'60秒',
+    memo:'肘を固定。収縮時にしっかり力を入れる。',
+    ytQuery:'バーベルカール フォーム 二頭筋',
+    ytVideoId:'kwG2ipFRgfo'
+  },
+  {
+    id:'arm_02', part:'arm', icon:'💥', name:'トライセプスプッシュダウン',
+    target:'上腕三頭筋',
+    level:'beginner',
+    sets:3, reps:'12〜15', rest:'45秒',
+    memo:'肘を体側に固定。完全伸展を意識。',
+    ytQuery:'トライセプスプッシュダウン フォーム',
+    ytVideoId:'2-LAMcpzODU'
+  },
+  {
+    id:'arm_03', part:'arm', icon:'💥', name:'ハンマーカール',
+    target:'上腕筋・腕橈骨筋',
+    level:'beginner',
+    sets:3, reps:'10〜12', rest:'60秒',
+    memo:'親指を上に向けてニュートラルグリップで。',
+    ytQuery:'ハンマーカール フォーム 腕',
+    ytVideoId:'zC3nLlEvin4'
+  },
+  // ── 腹 ──
+  {
+    id:'abs_01', part:'abs', icon:'⚡', name:'クランチ',
+    target:'腹直筋上部',
+    level:'beginner',
+    sets:3, reps:'20〜25', rest:'45秒',
+    memo:'首を引っ張らない。腹筋で体を丸める感覚。',
+    ytQuery:'クランチ 正しいフォーム 腹筋',
+    ytVideoId:'Xyd_fa5zoEU'
+  },
+  {
+    id:'abs_02', part:'abs', icon:'⚡', name:'プランク',
+    target:'腹横筋・体幹全体',
+    level:'beginner',
+    sets:3, reps:'30〜60秒', rest:'30秒',
+    memo:'お尻を上げない。呼吸を止めない。',
+    ytQuery:'プランク 正しいフォーム コツ',
+    ytVideoId:'pSHjTRCQxIw'
+  },
+  {
+    id:'abs_03', part:'abs', icon:'⚡', name:'レッグレイズ',
+    target:'腹直筋下部',
+    level:'intermediate',
+    sets:3, reps:'15〜20', rest:'45秒',
+    memo:'腰を浮かせない。ゆっくり下げる。',
+    ytQuery:'レッグレイズ 正しいフォーム 下腹',
+    ytVideoId:'JB2oyawG9KI'
+  },
+  {
+    id:'abs_04', part:'abs', icon:'⚡', name:'ロシアンツイスト',
+    target:'腹斜筋',
+    level:'intermediate',
+    sets:3, reps:'20（左右各10）', rest:'45秒',
+    memo:'体を少し後傾し足を浮かせると難易度UP。',
+    ytQuery:'ロシアンツイスト 腹斜筋 フォーム',
+    ytVideoId:'wkD8rjkodUI'
+  },
+  // ── 脚 ──
+  {
+    id:'leg_01', part:'leg', icon:'🦵', name:'バーベルスクワット',
+    target:'大腿四頭筋・ハムストリング・臀筋',
+    level:'intermediate',
+    sets:4, reps:'8〜10', rest:'120秒',
+    memo:'膝をつま先方向に向ける。深さは太もも平行以下。',
+    ytQuery:'バーベルスクワット 正しいフォーム',
+    ytVideoId:'ultWZbUMPL8'
+  },
+  {
+    id:'leg_02', part:'leg', icon:'🦵', name:'ルーマニアンデッドリフト',
+    target:'ハムストリング・臀筋',
+    level:'intermediate',
+    sets:3, reps:'10〜12', rest:'90秒',
+    memo:'膝を少し曲げてヒップヒンジ。背中を丸めない。',
+    ytQuery:'ルーマニアンデッドリフト ハムストリング',
+    ytVideoId:'JCXUYuzwNrM'
+  },
+  {
+    id:'leg_03', part:'leg', icon:'🦵', name:'ランジ',
+    target:'大腿四頭筋・臀筋',
+    level:'beginner',
+    sets:3, reps:'左右各12', rest:'60秒',
+    memo:'膝が前に出すぎない。体を真下に落とす。',
+    ytQuery:'ランジ フォーム 脚 効果的',
+    ytVideoId:'QOVaHwm-Q6U'
+  },
+  {
+    id:'leg_04', part:'leg', icon:'🦵', name:'カーフレイズ',
+    target:'腓腹筋・ヒラメ筋',
+    level:'beginner',
+    sets:4, reps:'20〜25', rest:'30秒',
+    memo:'つま先立ちでしっかり収縮。ゆっくり下げる。',
+    ytQuery:'カーフレイズ ふくらはぎ フォーム',
+    ytVideoId:'gwLzBJYoWlI'
+  },
+];
+
+/* 曜日別ワークアウト提案 */
+const WEEKLY_PLAN = {
+  0: { label:'日曜日', parts:['chest','arm'],      emoji:'😤' },
+  1: { label:'月曜日', parts:['chest','shoulder'], emoji:'💪' },
+  2: { label:'火曜日', parts:['back','arm'],       emoji:'🏋️' },
+  3: { label:'水曜日', parts:['abs','leg'],        emoji:'⚡' },
+  4: { label:'木曜日', parts:['chest','shoulder'], emoji:'💥' },
+  5: { label:'金曜日', parts:['back','leg'],       emoji:'🦵' },
+  6: { label:'土曜日', parts:['abs','arm'],        emoji:'🎯' },
+};
+
+const PART_NAMES = { chest:'胸', back:'背中', shoulder:'肩', arm:'腕', abs:'腹', leg:'脚' };
+const LEVEL_NAMES = { beginner:'初級', intermediate:'中級', advanced:'上級' };
+const PART_COLORS = {
+  chest:'var(--chest)', back:'var(--back)', shoulder:'var(--shoulder)',
+  arm:'var(--arm)',     abs:'var(--abs)',   leg:'var(--leg)'
+};
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let state = {
+  part: 'all',
+  level: 'all',
+  search: '',
+  favs: new Set(JSON.parse(localStorage.getItem('wsheet_favs')||'[]')),
+  done: new Set(JSON.parse(localStorage.getItem('wsheet_done')||'[]')),
+  thumbs: new Set(),
+};
+
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+function saveFavs(){ localStorage.setItem('wsheet_favs', JSON.stringify([...state.favs])); }
+function saveDone(){ localStorage.setItem('wsheet_done', JSON.stringify([...state.done])); }
+
+function hl(text){
+  if(!state.search) return text;
+  const re = new RegExp(`(${state.search.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re,'<mark>$1</mark>');
+}
+
+/* ══════════════════════════════════════
+   TODAY BANNER
+══════════════════════════════════════ */
+function renderTodayBanner(){
+  const day = new Date().getDay();
+  const plan = WEEKLY_PLAN[day];
+  const banner = document.getElementById('todayBanner');
+  const badgesHTML = plan.parts.map(p =>
+    `<button class="part-badge" style="background:rgba(0,0,0,.2);border:1px solid ${PART_COLORS[p]};color:${PART_COLORS[p]}"
+      onclick="quickFilter('${p}')">${plan.emoji} ${PART_NAMES[p]}</button>`
+  ).join('');
+  banner.innerHTML = `
+    <span class="day-pill">${plan.label}</span>
+    <span class="today-label">今日のおすすめ ▶</span>
+    <div class="today-parts">${badgesHTML}</div>
+  `;
+}
+
+function quickFilter(part){
+  state.part = part;
+  document.querySelectorAll('[data-part]').forEach(b=>{
+    b.classList.toggle('active', b.dataset.part === part);
+  });
+  render();
+}
+
+/* ══════════════════════════════════════
+   FILTER HANDLERS
+══════════════════════════════════════ */
+function setPart(val, btn){
+  state.part = val;
+  document.querySelectorAll('[data-part]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function setLevel(val, btn){
+  state.level = val;
+  document.querySelectorAll('[data-level]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function handleSearch(){
+  state.search = document.getElementById('searchInput').value.trim();
+  render();
+}
+
+/* ══════════════════════════════════════
+   TOGGLE FAV / DONE
+══════════════════════════════════════ */
+function toggleFav(id){
+  state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id);
+  saveFavs();
+  render();
+}
+function toggleDone(id){
+  state.done.has(id) ? state.done.delete(id) : state.done.add(id);
+  saveDone();
+  renderProgress();
+  // カードのクラスだけ更新（再描画なし）
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if(card){
+    card.classList.toggle('done-card', state.done.has(id));
+    const btn = card.querySelector('.done-btn');
+    if(btn) btn.classList.toggle('active', state.done.has(id));
+  }
+}
+function toggleThumb(id){
+  state.thumbs.has(id) ? state.thumbs.delete(id) : state.thumbs.add(id);
+  const wrap = document.querySelector(`.card[data-id="${id}"] .thumb-wrap`);
+  if(wrap) wrap.classList.toggle('show', state.thumbs.has(id));
+}
+function resetProgress(){
+  state.done.clear(); saveDone();
+  render(); renderProgress();
+}
+
+/* ══════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════ */
+function renderProgress(){
+  const total = EXERCISES.length;
+  const done  = state.done.size;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${done} / ${total} 完了 (${pct}%)`;
+}
+
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+function getFiltered(){
+  return EXERCISES.filter(ex => {
+    if(state.part === 'fav' && !state.favs.has(ex.id)) return false;
+    if(state.part !== 'all' && state.part !== 'fav' && ex.part !== state.part) return false;
+    if(state.level !== 'all' && ex.level !== state.level) return false;
+    if(state.search){
+      const q = state.search.toLowerCase();
+      return ex.name.toLowerCase().includes(q) ||
+             ex.target.toLowerCase().includes(q) ||
+             (ex.memo||'').toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function render(){
+  const list = getFiltered();
+  const grid = document.getElementById('grid');
+  const noResults = document.getElementById('noResults');
+
+  // 既存カード削除
+  [...grid.querySelectorAll('.card')].forEach(c=>c.remove());
+
+  list.forEach((ex, i) => {
+    const isFav  = state.favs.has(ex.id);
+    const isDone = state.done.has(ex.id);
+    const isThumb= state.thumbs.has(ex.id);
+    const ytUrl  = `https://www.youtube.com/watch?v=${ex.ytVideoId}`;
+    const thumbUrl = `https://img.youtube.com/vi/${ex.ytVideoId}/mqdefault.jpg`;
+
+    const card = document.createElement('div');
+    card.className = `card${isDone?' done-card':''}`;
+    card.dataset.part = ex.part;
+    card.dataset.id   = ex.id;
+    card.style.animationDelay = `${i*35}ms`;
+
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-icon">${ex.icon}</span>
+        <div class="card-meta">
+          <div class="card-name">${hl(ex.name)}</div>
+          <div class="card-sub">
+            <span>${hl(ex.target)}</span>
+            <span class="level-tag level-${ex.level}">${LEVEL_NAMES[ex.level]}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="icon-btn done-btn${isDone?' active':''}" title="完了" onclick="toggleDone('${ex.id}')">
+            ${isDone?'✅':'☐'}
+          </button>
+          <button class="icon-btn fav-btn${isFav?' active':''}" title="お気に入り" onclick="toggleFav('${ex.id}')">
+            ${isFav?'★':'☆'}
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val">${ex.sets}</div>
+            <div class="stat-key">セット</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${ex.reps}</div>
+            <div class="stat-key">回数</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${ex.rest}</div>
+            <div class="stat-key">休憩</div>
+          </div>
+        </div>
+        <p class="card-memo">${hl(ex.memo)}</p>
+        <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">
+          <span class="yt-icon">▶</span>YouTube で動画を見る — ${hl(ex.name)}
+        </a>
+        <div class="thumb-wrap${isThumb?' show':''}">
+          <img src="${thumbUrl}" alt="${ex.name} サムネイル" loading="lazy">
+          <div class="thumb-overlay" onclick="window.open('${ytUrl}','_blank')">▶</div>
+        </div>
+        <button class="btn-sm" style="width:100%;margin-top:8px;font-size:10px" onclick="toggleThumb('${ex.id}')">
+          ${isThumb?'▲ サムネイルを隠す':'🖼 サムネイルをプレビュー'}
+        </button>
+      </div>
+    `;
+    grid.insertBefore(card, noResults);
+  });
+
+  // no results
+  if(list.length===0){
+    noResults.classList.add('show');
+    document.getElementById('noResultsMsg').textContent =
+      state.search ? `「${state.search}」に一致するエクササイズがありません` : '条件に一致するエクササイズがありません';
+  } else {
+    noResults.classList.remove('show');
+  }
+
+  // result count
+  document.getElementById('resultInfo').innerHTML =
+    `<span>${list.length}</span> 件表示 / 全${EXERCISES.length}種目`;
+}
+
+/* ══════════════════════════════════════
+   THEME
+══════════════════════════════════════ */
+function toggleTheme(){
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme==='dark'?'light':'dark';
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderTodayBanner();
+renderProgress();
+render();
+</script>
+</body>
+</html>
